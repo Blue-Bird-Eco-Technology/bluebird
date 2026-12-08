@@ -137,8 +137,8 @@
     </dialog>
 
     <script type="module">
-        import { db } from "./assets/js/auth.js";
-        import { collection, getDocs } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+        import "./assets/js/auth.js";
+        import { getRatings } from "./assets/js/backend.js";
 
         const settingsButton = document.getElementById("settingsButton");
         const settingsDialog = document.getElementById("settingsDialog");
@@ -388,6 +388,7 @@
 
             carsGrid.replaceChildren(...matchingCars.map(createCarCard));
             document.dispatchEvent(new Event("bluebird-favorites-refresh"));
+            loadRatings(matchingCars.map((car) => car.Id));
             carsGrid.hidden = matchingCars.length === 0;
             carsCount.textContent = getLocalizedText(
                 `${matchingCars.length} shown · hybrid · ${yearFilter.value}+`,
@@ -411,6 +412,38 @@
                             : "لا توجد سيارات محملة تطابق بحثك."
                 );
             }
+        }
+
+        const ratingsCache = new Map();
+
+        function setRating(container, rating) {
+            const count = rating ? rating.count : 0;
+            const avg = rating ? Number(rating.avg).toFixed(1) : "0.0";
+            const stars = document.createElement("span");
+            stars.className = "car-rating-stars";
+            stars.textContent = count > 0 ? "★" : "☆";
+            const value = document.createElement("span");
+            value.textContent = avg;
+            const total = document.createElement("span");
+            total.className = "car-rating-count";
+            total.textContent = `(${count})`;
+            container.replaceChildren(stars, " ", value, " ", total);
+        }
+
+        async function loadRatings(carIds) {
+            const missing = carIds.map(String).filter((id) => !ratingsCache.has(id));
+            if (missing.length) {
+                try {
+                    const ratings = await getRatings(missing);
+                    missing.forEach((id) => ratingsCache.set(id, ratings.get(id) || null));
+                } catch (error) {
+                    console.error("Error loading ratings:", error);
+                    return;
+                }
+            }
+            carsGrid.querySelectorAll("[data-rating-for]").forEach((container) => {
+                setRating(container, ratingsCache.get(container.dataset.ratingFor));
+            });
         }
 
         function createCarCard(car) {
@@ -460,21 +493,8 @@
 
             const ratingContainer = document.createElement("div");
             ratingContainer.className = "car-rating-display";
-            ratingContainer.innerHTML = `<span class="car-rating-stars">★</span> <span>...</span>`;
-
-            getDocs(collection(db, "cars", String(car.Id), "reviews")).then((snapshot) => {
-                let total = 0;
-                let count = snapshot.size;
-                snapshot.forEach(doc => total += (doc.data().rating || 0));
-                if (count > 0) {
-                    const avg = (total / count).toFixed(1);
-                    ratingContainer.innerHTML = `<span class="car-rating-stars">★</span> <span>${avg}</span> <span class="car-rating-count">(${count})</span>`;
-                } else {
-                    ratingContainer.innerHTML = `<span class="car-rating-stars">☆</span> <span>0.0</span> <span class="car-rating-count">(0)</span>`;
-                }
-            }).catch(() => {
-                ratingContainer.innerHTML = `<span class="car-rating-stars">☆</span> <span>0.0</span> <span class="car-rating-count">(0)</span>`;
-            });
+            ratingContainer.dataset.ratingFor = String(car.Id);
+            setRating(ratingContainer, ratingsCache.get(String(car.Id)));
 
             const specifications = document.createElement("p");
             specifications.className = "car-specifications";

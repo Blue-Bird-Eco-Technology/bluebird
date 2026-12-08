@@ -1,40 +1,20 @@
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
 import {
-    getAuth,
-    signInWithEmailAndPassword,
-    createUserWithEmailAndPassword,
-    signInWithPopup,
-    GoogleAuthProvider,
+    onAuthChange,
+    refreshSession,
+    subscribeFavorites,
+    addFavorite,
+    removeFavorite,
+    signIn,
+    signUp,
+    signInWithGoogle,
+    isGoogleEnabled,
     signOut,
-    onAuthStateChanged,
-    updateProfile
-} from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
-import {
-    getFirestore,
-    doc,
-    setDoc,
-    deleteDoc,
-    collection,
-    onSnapshot
-} from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
-
-const firebaseConfig = {
-  apiKey: "AIzaSyCp-qPQ6SGjFTLP8U-wUpz3IkZ2plPpnqw",
-  authDomain: "blue-bird-eco-technology.firebaseapp.com",
-  projectId: "blue-bird-eco-technology",
-  storageBucket: "blue-bird-eco-technology.firebasestorage.app",
-  messagingSenderId: "800119589204",
-  appId: "1:800119589204:web:11385241924436cc3220c1",
-  measurementId: "G-N0JJK25ELV"
-};
-
-export const app = initializeApp(firebaseConfig);
-export const auth = getAuth(app);
-export const db = getFirestore(app);
-const googleProvider = new GoogleAuthProvider();
+    describeError
+} from "./backend.js";
 
 let currentUser = null;
 let unsubscribeFavorites = null;
+let favoritesGeneration = 0;
 const userFavoritesMap = new Map();
 
 const profileAvatar = document.getElementById("profileAvatar");
@@ -53,7 +33,11 @@ const authPassword = document.getElementById("authPassword");
 const authError = document.getElementById("authError");
 const googleBtn = document.getElementById("googleBtn");
 
-onAuthStateChanged(auth, (user) => {
+function currentLang() {
+    return document.documentElement.lang || "en";
+}
+
+async function handleAuthState(user) {
     currentUser = user;
     updateAccountUI(user);
     const accountLoading = document.getElementById("accountLoading");
@@ -66,25 +50,46 @@ onAuthStateChanged(auth, (user) => {
         unsubscribeFavorites = null;
     }
 
+    const generation = ++favoritesGeneration;
+    userFavoritesMap.clear();
+    updateFavoriteButtonsUI();
+    renderProfileFavorites();
+
     if (user) {
-        const favsRef = collection(db, "users", user.uid, "favorites");
-        unsubscribeFavorites = onSnapshot(favsRef, (snapshot) => {
-            userFavoritesMap.clear();
-            snapshot.forEach((docSnap) => {
-                userFavoritesMap.set(docSnap.id, docSnap.data());
+        try {
+            const unsubscribe = await subscribeFavorites((map) => {
+                if (generation !== favoritesGeneration) return;
+                userFavoritesMap.clear();
+                map.forEach((value, key) => userFavoritesMap.set(key, value));
+                updateFavoriteButtonsUI();
+                renderProfileFavorites();
             });
-            updateFavoriteButtonsUI();
-            renderProfileFavorites();
-        }, (error) => {
-            console.error("Error loading favorites from Firestore:", error);
-        });
-    } else {
-        userFavoritesMap.clear();
-        updateFavoriteButtonsUI();
-        renderProfileFavorites();
+            if (generation === favoritesGeneration) {
+                unsubscribeFavorites = unsubscribe;
+            } else {
+                unsubscribe();
+            }
+        } catch (error) {
+            console.error("Error loading favorites:", error);
+        }
     }
 
     document.dispatchEvent(new CustomEvent("auth-state-changed", { detail: { user } }));
+}
+
+// Validate the stored session once, then follow every auth change.
+let lastUserId;
+refreshSession().finally(() => {
+    onAuthChange((user) => {
+        const id = user ? user.id : null;
+        if (id === lastUserId) {
+            currentUser = user;
+            updateAccountUI(user);
+            return;
+        }
+        lastUserId = id;
+        handleAuthState(user);
+    });
 });
 
 document.addEventListener("change", (event) => {
@@ -102,25 +107,37 @@ async function handleFavoriteToggle(button) {
     const carId = button.dataset.carId;
     if (!carId) return;
 
-    const favDocRef = doc(db, "users", currentUser.uid, "favorites", String(carId));
-    const isCurrentlyFavorite = userFavoritesMap.has(String(carId));
+    const existing = userFavoritesMap.get(String(carId));
+    if (button.dataset.busy) return;
+    button.dataset.busy = "1";
 
     try {
-        if (isCurrentlyFavorite) {
-            await deleteDoc(favDocRef);
+        if (existing) {
+            await removeFavorite(existing.recordId);
+            userFavoritesMap.delete(String(carId));
         } else {
-            const favoriteData = {
-                id: String(carId),
-                title: button.dataset.title || "",
-                image: button.dataset.image || "",
-                year: String(button.dataset.year || ""),
-                price: String(button.dataset.price || ""),
-                updatedAt: new Date().toISOString()
-            };
-            await setDoc(favDocRef, favoriteData);
+            const record = await addFavorite({
+                id: carId,
+                title: button.dataset.title,
+                image: button.dataset.image,
+                year: button.dataset.year,
+                price: button.dataset.price
+            });
+            userFavoritesMap.set(String(carId), {
+                recordId: record.id,
+                id: record.car_id,
+                title: record.title,
+                image: record.image,
+                year: record.year,
+                price: record.price
+            });
         }
+        updateFavoriteButtonsUI();
+        renderProfileFavorites();
     } catch (error) {
-        console.error("Failed to update favorites in Firestore:", error);
+        console.error("Failed to update favorites:", error);
+    } finally {
+        delete button.dataset.busy;
     }
 }
 
@@ -212,7 +229,7 @@ function updateAccountUI(user) {
         if (accountIcon) accountIcon.classList.toggle("is-hidden", Boolean(user));
 
         if (user) {
-            const displayName = user.displayName || user.email?.split("@")[0] || "Account";
+            const displayName = user.name || user.email?.split("@")[0] || "Account";
             if (nameSpan && !btn.classList.contains("mobile-account-button")) nameSpan.textContent = displayName;
 
             if (user.photoURL) {
@@ -241,7 +258,7 @@ function updateAccountUI(user) {
     });
 
     if (user && profileName && profileEmail) {
-        profileName.textContent = user.displayName || user.email?.split("@")[0] || "Account";
+        profileName.textContent = user.name || user.email?.split("@")[0] || "Account";
         profileEmail.textContent = user.email || "";
 
         if (user.photoURL && profileAvatar) {
@@ -249,7 +266,7 @@ function updateAccountUI(user) {
             profileAvatar.hidden = false;
             if (profileAvatarFallback) profileAvatarFallback.hidden = true;
         } else if (profileAvatarFallback) {
-            profileAvatarFallback.textContent = (user.displayName || user.email || "A").charAt(0).toUpperCase();
+            profileAvatarFallback.textContent = (user.name || user.email || "A").charAt(0).toUpperCase();
             profileAvatarFallback.hidden = false;
             if (profileAvatar) profileAvatar.hidden = true;
         }
@@ -264,7 +281,7 @@ document.querySelectorAll("[data-account-button]").forEach((btn) => {
 
 if (profileSignOut) {
     profileSignOut.addEventListener("click", async () => {
-        await signOut(auth);
+        signOut();
         window.location.reload();
     });
 }
@@ -279,30 +296,34 @@ if (authForm) {
 
         try {
             if (isRegister) {
-                const userCredential = await createUserWithEmailAndPassword(auth, authEmail.value, authPassword.value);
                 const nameInput = document.getElementById("authName");
-                if (nameInput && nameInput.value.trim()) {
-                    await updateProfile(userCredential.user, { displayName: nameInput.value.trim() });
-                }
+                await signUp(nameInput ? nameInput.value : "", authEmail.value, authPassword.value);
             } else {
-                await signInWithEmailAndPassword(auth, authEmail.value, authPassword.value);
+                await signIn(authEmail.value, authPassword.value);
             }
             window.location.href = "index.html";
         } catch (error) {
-            showAuthError(error.message);
+            showAuthError(describeError(error, currentLang()));
         }
     });
 }
 
 if (googleBtn) {
-    googleBtn.addEventListener("click", async () => {
+    // Shown only when the Google provider is enabled in PocketBase.
+    googleBtn.hidden = true;
+    isGoogleEnabled().then((enabled) => {
+        googleBtn.hidden = !enabled;
+    });
+    googleBtn.addEventListener("click", () => {
         showAuthError("");
-        try {
-            await signInWithPopup(auth, googleProvider);
-            window.location.href = "index.html";
-        } catch (error) {
-            showAuthError(error.message);
-        }
+        signInWithGoogle()
+            .then(() => {
+                window.location.href = "index.html";
+            })
+            .catch((error) => {
+                if (error?.isAbort) return;
+                showAuthError(describeError(error, currentLang()));
+            });
     });
 }
 

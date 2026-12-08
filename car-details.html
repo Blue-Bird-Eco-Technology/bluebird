@@ -156,8 +156,8 @@
     </dialog>
 
     <script type="module">
-        import { db, auth } from "./assets/js/auth.js";
-        import { collection, addDoc, getDocs, query, orderBy } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+        import "./assets/js/auth.js";
+        import { currentUser as getCurrentUser, listReviews, addReview } from "./assets/js/backend.js";
 
         const settingsButton = document.getElementById("settingsButton");
         const settingsDialog = document.getElementById("settingsDialog");
@@ -476,20 +476,15 @@
             if (!vehicleId) return;
 
             try {
-                const reviewsRef = collection(db, "cars", String(vehicleId), "reviews");
-                const q = query(reviewsRef, orderBy("createdAt", "desc"));
-                const snapshot = await getDocs(q);
+                const reviews = await listReviews(vehicleId);
 
                 let totalScore = 0;
-                let count = snapshot.size;
+                const count = reviews.length;
                 const counts = { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 };
-                const reviews = [];
 
-                snapshot.forEach(docSnap => {
-                    const data = docSnap.data();
-                    reviews.push(data);
-                    totalScore += data.rating;
-                    if (counts[data.rating] !== undefined) counts[data.rating]++;
+                reviews.forEach((review) => {
+                    totalScore += review.rating;
+                    if (counts[review.rating] !== undefined) counts[review.rating]++;
                 });
 
                 const avg = count > 0 ? (totalScore / count).toFixed(1) : "0.0";
@@ -540,10 +535,12 @@
 
                         const userInfo = document.createElement("div");
                         userInfo.className = "review-user-info";
-                        userInfo.innerHTML = `
-                            <h4>${rev.userName || "Anonymous"}</h4>
-                            <div class="review-user-stars">${"★".repeat(rev.rating)}${"☆".repeat(5 - rev.rating)}</div>
-                        `;
+                        const authorName = document.createElement("h4");
+                        authorName.textContent = rev.userName || "Anonymous";
+                        const authorStars = document.createElement("div");
+                        authorStars.className = "review-user-stars";
+                        authorStars.textContent = "★".repeat(rev.rating) + "☆".repeat(5 - rev.rating);
+                        userInfo.append(authorName, authorStars);
                         header.append(userInfo);
                         card.append(header);
 
@@ -556,7 +553,7 @@
                     });
                 }
 
-                const currentUser = auth.currentUser;
+                const currentUser = getCurrentUser();
                 if (currentUser) {
                     reviewFormWrapper.innerHTML = `
                         <div class="review-form-container">
@@ -584,14 +581,7 @@
                         if (!text) return;
 
                         try {
-                            await addDoc(collection(db, "cars", String(vehicleId), "reviews"), {
-                                userId: currentUser.uid,
-                                userName: currentUser.displayName || currentUser.email.split("@")[0],
-                                userPhoto: currentUser.photoURL || "",
-                                rating,
-                                text,
-                                createdAt: new Date().toISOString()
-                            });
+                            await addReview(vehicleId, rating, text);
                             document.getElementById("reviewText").value = "";
                             loadVehicleReviews();
                         } catch (err) {
