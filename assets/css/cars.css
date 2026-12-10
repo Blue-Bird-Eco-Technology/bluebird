@@ -365,7 +365,7 @@
 
 .car-card > .favorite-button {
     position: absolute;
-    right: 1.2rem;
+    inset-inline-end: 1.2rem;
     bottom: 1.2rem;
     z-index: 4;
 }
