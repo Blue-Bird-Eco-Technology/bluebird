@@ -10,7 +10,7 @@ import {
     isGoogleEnabled,
     signOut,
     describeError
-} from "./backend.js";
+} from "./backend.js?v=5";
 
 let currentUser = null;
 let unsubscribeFavorites = null;

@@ -6,7 +6,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="assets/css/style.css?v=4">
+    <link rel="stylesheet" href="assets/css/style.css?v=5">
     <title data-en="Account - Blue Bird Eco Technology" data-ar="الحساب - بلو بيرد للتكنولوجيا البيئية">Account - Blue Bird Eco Technology</title>
 </head>
 <body>
@@ -107,7 +107,7 @@
         applyTheme(savedTheme);
         settingsButton.addEventListener("click", () => settingsDialog.showModal());
         window.addEventListener("error", (event) => {
-            if (event.target instanceof HTMLScriptElement && event.target.src.endsWith("/assets/js/auth.js")) {
+            if (event.target instanceof HTMLScriptElement && event.target.src.includes("/assets/js/auth.js")) {
                 accountLoading.textContent = savedLanguage === "ar"
                     ? "تعذر تحميل الحساب. يرجى تحديث الصفحة."
                     : "Unable to load your account. Please refresh the page.";
@@ -139,6 +139,6 @@
             document.documentElement.dataset.theme = theme;
         }
     </script>
-    <script type="module" src="assets/js/auth.js"></script>
+    <script type="module" src="assets/js/auth.js?v=5"></script>
 </body>
 </html>
