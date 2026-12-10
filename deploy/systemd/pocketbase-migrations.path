@@ -1,0 +1,9 @@
+[Unit]
+Description=Restart PocketBase when deploy adds migrations
+
+[Path]
+PathChanged=/srv/autodeploy/pb_migrations
+Unit=pocketbase-restart.service
+
+[Install]
+WantedBy=multi-user.target

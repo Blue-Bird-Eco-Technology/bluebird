@@ -3,7 +3,8 @@
 
 import PocketBase from "./vendor/pocketbase.es.mjs";
 
-export const pb = new PocketBase("https://auto.bluebird.name");
+// Same origin as the site (auto.bluebird.name, or a local "pocketbase serve --publicDir=.").
+export const pb = new PocketBase("/");
 // Several components may load the same lists in parallel; don't let the SDK cancel them.
 pb.autoCancellation(false);
 

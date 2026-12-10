@@ -1,0 +1,6 @@
+[Unit]
+Description=Restart PocketBase to apply new migrations
+
+[Service]
+Type=oneshot
+ExecStart=/bin/systemctl restart pocketbase.service

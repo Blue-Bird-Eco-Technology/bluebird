@@ -1,0 +1,11 @@
+[Unit]
+Description=Check GitHub main for auto.bluebird.name every minute
+
+[Timer]
+OnBootSec=1min
+OnUnitInactiveSec=1min
+AccuracySec=5s
+Persistent=false
+
+[Install]
+WantedBy=timers.target

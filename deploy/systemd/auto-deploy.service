@@ -1,0 +1,18 @@
+[Unit]
+Description=Deploy auto.bluebird.name from GitHub main
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=autodeploy
+Group=autodeploy
+Environment=HOME=/srv/autodeploy GIT_TERMINAL_PROMPT=0
+ExecStart=/usr/local/bin/auto-deploy.sh
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ReadWritePaths=/srv/autodeploy
+TimeoutStartSec=120
