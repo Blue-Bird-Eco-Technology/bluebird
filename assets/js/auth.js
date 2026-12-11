@@ -171,8 +171,26 @@ function updateFavoriteButtonsUI() {
             <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                 <path d="m12 3.2 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>
             </svg>`;
+        const icon = document.documentElement.dataset.theme === "dark" ? "#121820" : "#ffffff";
+        btn.style.setProperty("--favorite-icon", icon);
+        const starSvg = btn.querySelector("svg");
+        if (starSvg) {
+            starSvg.style.stroke = icon;
+            starSvg.style.fill = isFav ? icon : "none";
+            const starPath = starSvg.querySelector("path");
+            if (starPath) starPath.style.fill = isFav ? icon : "none";
+        }
     });
 }
+
+const favoriteThemeObserver = new MutationObserver(() => {
+    updateFavoriteButtonsUI();
+});
+
+favoriteThemeObserver.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ["data-theme"]
+});
 
 function renderProfileFavorites() {
     if (!profileFavorites) return;
@@ -227,6 +245,13 @@ function renderProfileFavorites() {
         const removeLabel = lang === "ar" ? "إزالة من المفضلة" : "Remove from favorites";
         removeBtn.setAttribute("aria-label", removeLabel);
         removeBtn.title = removeLabel;
+        const removeIcon = document.documentElement.dataset.theme === "dark" ? "#121820" : "#ffffff";
+        removeBtn.style.setProperty("--favorite-icon", removeIcon);
+        const removeSvg = removeBtn.querySelector("svg");
+        if (removeSvg) {
+            removeSvg.style.fill = removeIcon;
+            removeSvg.style.stroke = removeIcon;
+        }
 
         item.append(img, info, removeBtn);
         profileFavorites.append(item);

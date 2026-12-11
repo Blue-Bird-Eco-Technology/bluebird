@@ -5,7 +5,7 @@
 @import "section.css";
 @import "info.css";
 @import "steps.css";
-@import "profile.css";
+@import "profile.css?v=6";
 
 :root{
     --black: rgb(0, 0, 0);
