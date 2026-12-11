@@ -75,7 +75,11 @@
                     <p id="vehicleYear" class="vehicle-eyebrow"></p>
                     <p id="vehicleSubtitle" class="vehicle-subtitle"></p>
                     <div class="vehicle-actions">
-                        <button id="vehicleFavoriteButton" class="favorite-button" type="button" data-favorite-button aria-pressed="false" aria-label="Add to favorites">☆</button>
+                        <button id="vehicleFavoriteButton" class="favorite-button" type="button" data-favorite-button aria-pressed="false" aria-label="Add to favorites" title="Add to favorites">
+                            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                <path d="m12 3.2 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>
+                            </svg>
+                        </button>
                         <button id="vehicleShareButton" class="vehicle-share-button" type="button" aria-label="Share vehicle" title="Share vehicle">
                             <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                                 <circle cx="18" cy="5" r="3" />
@@ -232,6 +236,9 @@
             document.querySelector(".photo-dialog-close").setAttribute("aria-label", language === "ar" ? "إغلاق الصورة" : "Close photo");
             vehicleShareButton.setAttribute("aria-label", language === "ar" ? "مشاركة السيارة" : "Share vehicle");
             vehicleShareButton.title = language === "ar" ? "مشاركة السيارة" : "Share vehicle";
+            const favoriteLabel = language === "ar" ? "إضافة إلى المفضلة" : "Add to favorites";
+            vehicleFavoriteButton.setAttribute("aria-label", favoriteLabel);
+            vehicleFavoriteButton.title = favoriteLabel;
             renderExchangeRate();
         }
 

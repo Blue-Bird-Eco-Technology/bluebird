@@ -94,9 +94,10 @@
     width: 4.4rem;
     height: 4.4rem;
     place-items: center;
+    flex: 0 0 4.4rem;
     padding: 0;
     border: 1px solid var(--border-color) !important;
-    border-radius: 50%;
+    border-radius: 8px;
     background: var(--page-background) !important;
     color: var(--text-color) !important;
     cursor: pointer;

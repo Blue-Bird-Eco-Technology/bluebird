@@ -201,6 +201,13 @@
             themeSelect.setAttribute("aria-label", language === "ar" ? "المظهر" : "Theme");
             yearFilter.setAttribute("aria-label", language === "ar" ? "سنة الموديل من" : "Model year from");
             currencySelect.setAttribute("aria-label", language === "ar" ? "العملة" : "Display currency");
+            document.querySelectorAll("[data-favorite-button]").forEach((button) => {
+                const label = button.classList.contains("is-favorite")
+                    ? getLocalizedText("Remove from favorites", "إزالة من المفضلة")
+                    : getLocalizedText("Add to favorites", "إضافة إلى المفضلة");
+                button.setAttribute("aria-label", label);
+                button.title = label;
+            });
         }
 
         function applyTheme(theme) {
@@ -520,7 +527,11 @@
             favoriteButton.dataset.image = photo?.location ? `https://ci.encar.com${photo.location}` : "";
             favoriteButton.dataset.year = String(car.FormYear || "");
             favoriteButton.dataset.price = String(car.Price || "");
-            favoriteButton.textContent = "☆";
+            favoriteButton.title = getLocalizedText("Add to favorites", "إضافة إلى المفضلة");
+            favoriteButton.innerHTML = `
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path d="m12 3.2 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>
+                </svg>`;
             favoriteButton.setAttribute("aria-pressed", "false");
             favoriteButton.setAttribute("aria-label", getLocalizedText("Add to favorites", "إضافة إلى المفضلة"));
 

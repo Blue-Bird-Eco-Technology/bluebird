@@ -159,8 +159,18 @@ function updateFavoriteButtonsUI() {
         const isFav = carId && userFavoritesMap.has(String(carId));
 
         btn.setAttribute("aria-pressed", isFav ? "true" : "false");
-        btn.textContent = isFav ? "★" : "☆";
-        btn.classList.toggle("is-active", isFav);
+        btn.classList.toggle("is-active", Boolean(isFav));
+        btn.classList.toggle("is-favorite", Boolean(isFav));
+        const language = document.documentElement.lang || "en";
+        const label = isFav
+            ? (language === "ar" ? "إزالة من المفضلة" : "Remove from favorites")
+            : (language === "ar" ? "إضافة إلى المفضلة" : "Add to favorites");
+        btn.setAttribute("aria-label", label);
+        btn.title = label;
+        btn.innerHTML = `
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="m12 3.2 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>
+            </svg>`;
     });
 }
 
