@@ -370,8 +370,17 @@
     stroke-width: 1.8;
 }
 
+.favorite-button svg path {
+    fill: none;
+}
+
 .favorite-button.is-favorite svg,
 .favorite-button.is-active svg {
+    fill: currentColor;
+}
+
+.favorite-button.is-favorite svg path,
+.favorite-button.is-active svg path {
     fill: currentColor;
 }
 

@@ -152,6 +152,10 @@
     stroke-width: 1.8;
 }
 
+.favorite-remove-btn svg path {
+    fill: currentColor;
+}
+
 .account-guest {
     display: grid;
     justify-items: center;
