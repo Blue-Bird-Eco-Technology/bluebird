@@ -345,13 +345,19 @@
     height: 4.4rem;
     place-items: center;
     flex: 0 0 4.4rem;
-    border: 1px solid var(--border-color);
+    border: 1px solid #121820 !important;
     border-radius: 8px;
-    background: var(--page-background);
-    color: var(--text-color);
+    background: #121820 !important;
+    color: #ffffff !important;
     cursor: pointer;
     font: inherit;
     line-height: 1;
+}
+
+:root[data-theme="dark"] .favorite-button {
+    border-color: #ffffff !important;
+    background: #ffffff !important;
+    color: #121820 !important;
 }
 
 .favorite-button svg {
@@ -362,11 +368,6 @@
     stroke-linecap: round;
     stroke-linejoin: round;
     stroke-width: 1.8;
-}
-
-.favorite-button.is-favorite,
-.favorite-button.is-active {
-    color: #24776b;
 }
 
 .favorite-button.is-favorite svg,

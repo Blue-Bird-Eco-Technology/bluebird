@@ -217,9 +217,16 @@ function renderProfileFavorites() {
         const removeBtn = document.createElement("button");
         removeBtn.type = "button";
         removeBtn.className = "favorite-remove-btn";
-        removeBtn.textContent = "×";
         removeBtn.dataset.favoriteButton = "";
         removeBtn.dataset.carId = car.id;
+        removeBtn.innerHTML = `
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="m12 3.2 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>
+            </svg>`;
+        const lang = document.documentElement.lang || "en";
+        const removeLabel = lang === "ar" ? "إزالة من المفضلة" : "Remove from favorites";
+        removeBtn.setAttribute("aria-label", removeLabel);
+        removeBtn.title = removeLabel;
 
         item.append(img, info, removeBtn);
         profileFavorites.append(item);

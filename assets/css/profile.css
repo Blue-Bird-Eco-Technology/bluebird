@@ -126,13 +126,30 @@
     width: 3.8rem;
     height: 3.8rem;
     flex: 0 0 3.8rem;
-    border: 0;
-    border-radius: 5px;
-    background: var(--section-color);
-    color: #b42318;
+    display: inline-grid;
+    place-items: center;
+    border: 1px solid #121820 !important;
+    border-radius: 8px;
+    background: #121820 !important;
+    color: #ffffff !important;
     cursor: pointer;
     font: inherit;
-    font-size: 2rem;
+}
+
+:root[data-theme="dark"] .favorite-remove-btn {
+    border-color: #ffffff !important;
+    background: #ffffff !important;
+    color: #121820 !important;
+}
+
+.favorite-remove-btn svg {
+    width: 2rem;
+    height: 2rem;
+    fill: currentColor;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.8;
 }
 
 .account-guest {
