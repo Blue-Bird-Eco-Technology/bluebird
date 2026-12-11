@@ -345,26 +345,29 @@
     height: 4.4rem;
     place-items: center;
     flex: 0 0 4.4rem;
-    border: 1px solid #121820 !important;
+    --favorite-icon: #ffffff;
+    --favorite-button-background: #121820;
+    --favorite-button-border: #121820;
+    border: 1px solid var(--favorite-button-border) !important;
     border-radius: 8px;
-    background: #121820 !important;
-    color: #ffffff !important;
+    background: var(--favorite-button-background) !important;
+    color: var(--favorite-icon) !important;
     cursor: pointer;
     font: inherit;
     line-height: 1;
 }
 
 :root[data-theme="dark"] .favorite-button {
-    border-color: #ffffff !important;
-    background: #ffffff !important;
-    color: #121820 !important;
+    --favorite-icon: #121820;
+    --favorite-button-background: #ffffff;
+    --favorite-button-border: #ffffff;
 }
 
 .favorite-button svg {
     width: 2.2rem;
     height: 2.2rem;
     fill: none;
-    stroke: currentColor;
+    stroke: var(--favorite-icon);
     stroke-linecap: round;
     stroke-linejoin: round;
     stroke-width: 1.8;
@@ -376,12 +379,17 @@
 
 .favorite-button.is-favorite svg,
 .favorite-button.is-active svg {
-    fill: currentColor;
+    fill: var(--favorite-icon);
 }
 
 .favorite-button.is-favorite svg path,
 .favorite-button.is-active svg path {
-    fill: currentColor;
+    fill: var(--favorite-icon);
+}
+
+.favorite-button:hover,
+.favorite-button:active {
+    opacity: 1 !important;
 }
 
 .favorite-button:focus-visible {

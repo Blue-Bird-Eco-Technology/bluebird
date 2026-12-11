@@ -128,32 +128,40 @@
     flex: 0 0 3.8rem;
     display: inline-grid;
     place-items: center;
-    border: 1px solid #121820 !important;
+    --favorite-icon: #ffffff;
+    --favorite-button-background: #121820;
+    --favorite-button-border: #121820;
+    border: 1px solid var(--favorite-button-border) !important;
     border-radius: 8px;
-    background: #121820 !important;
-    color: #ffffff !important;
+    background: var(--favorite-button-background) !important;
+    color: var(--favorite-icon) !important;
     cursor: pointer;
     font: inherit;
 }
 
 :root[data-theme="dark"] .favorite-remove-btn {
-    border-color: #ffffff !important;
-    background: #ffffff !important;
-    color: #121820 !important;
+    --favorite-icon: #121820;
+    --favorite-button-background: #ffffff;
+    --favorite-button-border: #ffffff;
 }
 
 .favorite-remove-btn svg {
     width: 2rem;
     height: 2rem;
-    fill: currentColor;
-    stroke: currentColor;
+    fill: var(--favorite-icon);
+    stroke: var(--favorite-icon);
     stroke-linecap: round;
     stroke-linejoin: round;
     stroke-width: 1.8;
 }
 
 .favorite-remove-btn svg path {
-    fill: currentColor;
+    fill: var(--favorite-icon);
+}
+
+.favorite-remove-btn:hover,
+.favorite-remove-btn:active {
+    opacity: 1 !important;
 }
 
 .account-guest {
