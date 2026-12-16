@@ -5,7 +5,7 @@
 @import "section.css";
 @import "info.css";
 @import "steps.css";
-@import "profile.css?v=6";
+@import "profile.css?v=8";
 
 :root{
     --black: rgb(0, 0, 0);
@@ -124,6 +124,29 @@ body{
     cursor: pointer;
 }
 
+.header-actions .account-button.is-authenticated {
+    width: 5rem;
+    height: 5rem;
+    justify-content: center;
+    padding: 0;
+    border: 1px solid var(--button-border) !important;
+    border-radius: 50%;
+    background: var(--page-background) !important;
+    box-shadow: 0 2px 8px rgb(23 32 51 / 10%);
+    transition: background-color 160ms ease, border-color 160ms ease, transform 160ms ease;
+}
+
+.header-actions .account-button.is-authenticated:hover {
+    border-color: var(--button-border) !important;
+    background: var(--section-color) !important;
+    opacity: 1;
+    transform: translateY(-1px);
+}
+
+.account-button.is-authenticated .account-name {
+    display: none;
+}
+
 .account-button .account-name {
     color: var(--button-text);
 }
@@ -211,11 +234,23 @@ body{
         padding: 8px 10px;
     }
 
+    .header-actions .account-button.is-authenticated {
+        width: 3.4rem;
+        height: 3.4rem;
+    }
+
     .account-avatar,
     .account-avatar-fallback {
         width: 28px;
         height: 28px;
         flex-basis: 28px;
+    }
+}
+
+@media (min-width: 521px) and (max-width: 768px) {
+    .header-actions .account-button.is-authenticated {
+        width: 4.1rem;
+        height: 4.1rem;
     }
 }
 

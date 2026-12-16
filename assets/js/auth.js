@@ -268,7 +268,19 @@ function updateAccountUI(user) {
         const avatarImg = btn.querySelector(".account-avatar");
         const fallbackSpan = btn.querySelector(".account-avatar-fallback");
         const accountIcon = btn.querySelector(".mobile-account-icon");
+        const isHeaderAccountButton = btn.classList.contains("account-button");
         if (accountIcon) accountIcon.classList.toggle("is-hidden", Boolean(user));
+        if (isHeaderAccountButton) {
+            btn.classList.toggle("is-authenticated", Boolean(user));
+            if (user) {
+                const displayName = user.name || user.email?.split("@")[0] || "Account";
+                btn.setAttribute("aria-label", `Account: ${displayName}`);
+                btn.title = displayName;
+            } else {
+                btn.removeAttribute("aria-label");
+                btn.removeAttribute("title");
+            }
+        }
 
         if (user) {
             const displayName = user.name || user.email?.split("@")[0] || "Account";

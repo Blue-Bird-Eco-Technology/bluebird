@@ -1,29 +1,30 @@
 .account-page {
-    width: min(76rem, calc(100% - 4rem));
+    width: min(72rem, calc(100% - 4rem));
     min-height: calc(100vh - 11rem);
     margin: 3.2rem auto 6rem;
 }
 
 .account-heading {
-    margin: 0 0 2.4rem;
-    font-size: 2.8rem;
-    font-weight: 800;
+    margin: 0 0 2rem;
+    font-size: 3rem;
+    font-weight: 700;
 }
 
 .account-panel {
     overflow: hidden;
     border: 1px solid var(--border-color);
-    border-radius: 8px;
+    border-radius: 1.8rem;
     background: var(--page-background);
+    box-shadow: 0 1.2rem 3.6rem rgb(23 32 51 / 7%);
 }
 
 .profile-identity {
     display: flex;
     min-width: 0;
     align-items: center;
-    gap: 1.8rem;
-    padding: 2.4rem;
-    background: var(--section-color);
+    gap: 2rem;
+    padding: 3rem;
+    background: linear-gradient(135deg, var(--section-color), var(--page-background));
 }
 
 .profile-identity-copy {
@@ -31,8 +32,9 @@
 }
 
 .profile-identity h2 {
-    margin: 0 0 0.4rem;
-    font-size: 2rem;
+    margin: 0 0 0.6rem;
+    font-size: 2.2rem;
+    line-height: 1.25;
     overflow-wrap: anywhere;
 }
 
@@ -45,23 +47,27 @@
 
 .profile-avatar,
 .profile-avatar-fallback {
-    width: 7.2rem;
-    height: 7.2rem;
-    flex: 0 0 7.2rem;
+    width: 7.6rem;
+    height: 7.6rem;
+    flex: 0 0 7.6rem;
     border-radius: 50%;
 }
 
 .profile-avatar {
     object-fit: cover;
+    border: 3px solid var(--page-background);
+    box-shadow: 0 0.4rem 1.2rem rgb(23 32 51 / 16%);
 }
 
 .profile-avatar-fallback {
     display: grid;
     place-items: center;
-    background: #37796b;
+    border: 3px solid var(--page-background);
+    background: linear-gradient(145deg, #398875, #245d52);
     color: #fff;
     font-size: 2.8rem;
     font-weight: 700;
+    box-shadow: 0 0.4rem 1.2rem rgb(23 32 51 / 16%);
 }
 
 .profile-avatar-fallback[hidden] {
@@ -69,17 +75,18 @@
 }
 
 .profile-favorites-section {
-    padding: 2.4rem;
+    padding: 2.8rem 3rem 3rem;
 }
 
 .profile-favorites-section h3 {
-    margin: 0 0 1.2rem;
-    font-size: 1.8rem;
+    margin: 0 0 1.6rem;
+    font-size: 1.9rem;
+    font-weight: 700;
 }
 
 .profile-favorites {
     display: grid;
-    gap: 1rem;
+    gap: 1.2rem;
     margin-top: 1.2rem;
 }
 
@@ -87,17 +94,25 @@
     display: flex;
     min-width: 0;
     align-items: center;
-    gap: 1.2rem;
-    padding: 0.8rem;
+    gap: 1.6rem;
+    padding: 1.2rem;
     border: 1px solid var(--border-color);
-    border-radius: 6px;
+    border-radius: 1.2rem;
+    background: var(--page-background);
+    transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+}
+
+.profile-favorite-item:hover {
+    border-color: #9ab9b1;
+    box-shadow: 0 0.6rem 1.8rem rgb(23 32 51 / 7%);
+    transform: translateY(-1px);
 }
 
 .profile-favorite-item > img {
-    width: 10rem;
-    height: 7rem;
-    flex: 0 0 10rem;
-    border-radius: 4px;
+    width: 12rem;
+    height: 8rem;
+    flex: 0 0 12rem;
+    border-radius: 0.8rem;
     object-fit: cover;
 }
 
@@ -120,6 +135,7 @@
     margin: 0.4rem 0 0;
     color: var(--muted-text-color);
     font-size: 1.3rem;
+    line-height: 1.5;
 }
 
 .favorite-remove-btn {
@@ -132,11 +148,12 @@
     --favorite-button-background: #121820;
     --favorite-button-border: #121820;
     border: 1px solid var(--favorite-button-border) !important;
-    border-radius: 8px;
+    border-radius: 50%;
     background: var(--favorite-button-background) !important;
     color: var(--favorite-icon) !important;
     cursor: pointer;
     font: inherit;
+    transition: transform 160ms ease, opacity 160ms ease;
 }
 
 :root[data-theme="dark"] .favorite-remove-btn {
@@ -162,13 +179,14 @@
 .favorite-remove-btn:hover,
 .favorite-remove-btn:active {
     opacity: 1 !important;
+    transform: scale(1.05);
 }
 
 .account-guest {
     display: grid;
     justify-items: center;
-    gap: 1.2rem;
-    padding: 4rem 2rem;
+    gap: 1.4rem;
+    padding: 4.8rem 2rem;
     text-align: center;
 }
 
@@ -181,6 +199,10 @@
     margin: 0;
 }
 
+.account-guest h2 {
+    font-size: 2rem;
+}
+
 .account-guest p {
     color: var(--muted-text-color);
 }
@@ -188,12 +210,11 @@
 .account-login-link,
 .profile-signout {
     display: inline-flex;
-    min-height: 4.6rem;
+    min-height: 4.4rem;
     align-items: center;
     justify-content: center;
     padding: 0 1.8rem;
-    border: 0;
-    border-radius: 5px;
+    border-radius: 999px;
     cursor: pointer;
     font: inherit;
     font-weight: 700;
@@ -203,13 +224,53 @@
 .account-login-link {
     background: #26735f;
     color: #fff;
+    transition: background-color 160ms ease, transform 160ms ease;
+}
+
+.account-login-link:hover {
+    background: #1e5f4e;
+    transform: translateY(-1px);
 }
 
 .profile-signout {
-    width: calc(100% - 4.8rem);
-    margin: 0 2.4rem 2.4rem;
-    background: #fff1f0;
-    color: #a22a22;
+    display: flex;
+    width: max-content;
+    min-height: 4rem;
+    margin: 0 0 2.8rem;
+    margin-inline-start: auto;
+    margin-inline-end: 3rem;
+    padding: 0 1.6rem;
+    border: 1px solid #e8c1be !important;
+    background: transparent !important;
+    color: #a22a22 !important;
+    font-size: 1.4rem;
+    transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+.profile-signout:hover {
+    border-color: #d89690 !important;
+    background: #fff5f4 !important;
+    opacity: 1 !important;
+}
+
+:root[data-theme="dark"] .profile-signout {
+    border-color: #804b47 !important;
+    color: #ffb7af !important;
+}
+
+:root[data-theme="dark"] .profile-signout:hover {
+    border-color: #a96660 !important;
+    background: #33201f !important;
+}
+
+#profileFavoritesStatus:empty {
+    display: none;
+}
+
+#profileFavoritesStatus:not(:empty) {
+    padding: 1.4rem 1.6rem;
+    border-radius: 1rem;
+    background: var(--section-color);
 }
 
 .account-page a:focus-visible,
@@ -241,20 +302,36 @@
 
     .profile-avatar,
     .profile-avatar-fallback {
-        width: 6rem;
-        height: 6rem;
-        flex-basis: 6rem;
+        width: 6.4rem;
+        height: 6.4rem;
+        flex-basis: 6.4rem;
+    }
+
+    .profile-favorite-item {
+        gap: 1rem;
+        padding: 0.8rem;
     }
 
     .profile-favorite-item > img {
-        width: 7rem;
-        height: 5.5rem;
-        flex-basis: 7rem;
+        width: 7.2rem;
+        height: 5.6rem;
+        flex-basis: 7.2rem;
+    }
+
+    .profile-favorite-info a {
+        font-size: 1.4rem;
+    }
+
+    .favorite-remove-btn {
+        width: 3.4rem;
+        height: 3.4rem;
+        flex-basis: 3.4rem;
     }
 
     .profile-signout {
-        width: calc(100% - 3.6rem);
-        margin: 0 1.8rem 1.8rem;
+        margin: 0 0 1.8rem;
+        margin-inline-start: auto;
+        margin-inline-end: 1.8rem;
     }
 }
 
