@@ -382,6 +382,21 @@ button:focus-visible,
     outline-offset: 3px;
 }
 
+#settingsButton {
+    display: inline-grid !important;
+    width: 5rem !important;
+    height: 5rem !important;
+    padding: 0 !important;
+    place-items: center;
+    border-radius: 50% !important;
+}
+
+#settingsButton svg {
+    width: 2.4rem;
+    height: 2.4rem;
+    fill: currentColor;
+}
+
 /* Сетка карточек автомобилей */
 .cars-grid {
     display: grid;

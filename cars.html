@@ -45,7 +45,11 @@
         </nav>
 
         <div class="header-actions">
-            <button class="btn" id="settingsButton" type="button" data-en="Settings" data-ar="الإعدادات">Settings</button>
+            <button class="btn settings-button" id="settingsButton" type="button" aria-label="Settings" title="Settings">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path d="M19.43 12.98c.04-.32.07-.65.07-.98s-.03-.66-.07-.98l2.11-1.65c.19-.15.24-.42.12-.64l-2-3.46c-.12-.22-.37-.31-.6-.22l-2.49 1c-.52-.4-1.08-.73-1.69-.98L14.5 2.42A.49.49 0 0 0 14 2h-4a.49.49 0 0 0-.49.42l-.38 2.65c-.61.25-1.17.59-1.69.98l-2.49-1c-.23-.09-.48 0-.6.22l-2 3.46c-.12.22-.07.49.12.64l2.11 1.65c-.04.32-.07.65-.07.98s.03.66.07.98l-2.11 1.65c-.19.15-.24.42-.12.64l2 3.46c.12.22.37.31.6.22l2.49-1c.52.4 1.08.73 1.69.98l.38 2.65c.04.24.25.42.49.42h4c.24 0 .45-.18.49-.42l.38-2.65c.61-.25 1.17-.59 1.69-.98l2.49 1c.23.09.48 0 .6-.22l2-3.46c.12-.22.07-.49-.12-.64l-2.11-1.65ZM12 15.5A3.5 3.5 0 1 1 12 8a3.5 3.5 0 0 1 0 7Z"/>
+                </svg>
+            </button>
             <a class="btn account-button" href="account.html" data-account-button>
                 <img class="account-avatar" alt="" hidden>
                 <span class="account-avatar-fallback" aria-hidden="true" hidden></span>
@@ -82,6 +86,21 @@
                             <option value="2026">2026+</option>
                             <option value="2027">2027+</option>
                         </select>
+                    </div>
+
+                    <div class="cars-filter-group">
+                        <label class="cars-make-label" for="makeFilter" data-en="Make" data-ar="العلامة التجارية">Make</label>
+                        <select id="makeFilter" class="cars-make-filter" aria-label="Make"></select>
+                    </div>
+
+                    <div class="cars-filter-group">
+                        <label class="cars-model-label" for="modelFilter" data-en="Model" data-ar="الطراز">Model</label>
+                        <select id="modelFilter" class="cars-model-filter" aria-label="Model" disabled></select>
+                    </div>
+
+                    <div class="cars-filter-group">
+                        <label class="cars-body-label" for="bodyFilter" data-en="Body style" data-ar="نوع الهيكل">Body style</label>
+                        <select id="bodyFilter" class="cars-body-filter" aria-label="Body style"></select>
                     </div>
 
                     <div class="cars-filter-group">
@@ -146,6 +165,9 @@
         const themeSelect = document.getElementById("themeSelect");
         const searchInput = document.getElementById("carSearch");
         const yearFilter = document.getElementById("yearFilter");
+        const makeFilter = document.getElementById("makeFilter");
+        const modelFilter = document.getElementById("modelFilter");
+        const bodyFilter = document.getElementById("bodyFilter");
         const sortSelect = document.getElementById("carSort");
         const currencySelect = document.getElementById("currencySelect");
         const currencyRate = document.getElementById("currencyRate");
@@ -180,6 +202,12 @@
         });
         searchInput.addEventListener("input", renderCars);
         yearFilter.addEventListener("change", renderCars);
+        makeFilter.addEventListener("change", () => {
+            modelFilter.value = "";
+            renderCars();
+        });
+        modelFilter.addEventListener("change", renderCars);
+        bodyFilter.addEventListener("change", renderCars);
         sortSelect.addEventListener("change", renderCars);
         currencySelect.addEventListener("change", (event) => {
             localStorage.setItem("currency", event.target.value);
@@ -199,7 +227,12 @@
             searchInput.placeholder = language === "ar" ? "العلامة التجارية أو الطراز أو الوقود" : "Make, model or fuel";
             languageSelect.setAttribute("aria-label", language === "ar" ? "اللغة" : "Language");
             themeSelect.setAttribute("aria-label", language === "ar" ? "المظهر" : "Theme");
+            settingsButton.setAttribute("aria-label", language === "ar" ? "الإعدادات" : "Settings");
+            settingsButton.title = language === "ar" ? "الإعدادات" : "Settings";
             yearFilter.setAttribute("aria-label", language === "ar" ? "سنة الموديل من" : "Model year from");
+            makeFilter.setAttribute("aria-label", language === "ar" ? "العلامة التجارية" : "Make");
+            modelFilter.setAttribute("aria-label", language === "ar" ? "الطراز" : "Model");
+            bodyFilter.setAttribute("aria-label", language === "ar" ? "نوع الهيكل" : "Body style");
             currencySelect.setAttribute("aria-label", language === "ar" ? "العملة" : "Display currency");
             document.querySelectorAll("[data-favorite-button]").forEach((button) => {
                 const label = button.classList.contains("is-favorite")
@@ -220,6 +253,18 @@
 
         function getCarName(car) {
             return [car.Manufacturer, car.Model, car.Badge].filter(Boolean).join(" ") || "Vehicle listing";
+        }
+
+        function getCarMake(car) {
+            return String(car.Manufacturer || "").trim();
+        }
+
+        function getCarModel(car) {
+            return String(car.Model || "").trim();
+        }
+
+        function getCarBodyStyle(car) {
+            return String(car.BodyType || car.BodyName || car.Body || car.bodyType || car.bodyName || "").trim();
         }
 
         function getCarSpecifications(car) {
@@ -285,6 +330,55 @@
             const year = Number(car.FormYear);
             const fuelType = String(car.FuelType || "");
             return year >= 2022 && /(?:\+전기|하이브리드)/i.test(fuelType);
+        }
+
+        function populateFilterOptions(select, values, allLabel, selectedValue) {
+            const sortedValues = [...new Set(values.filter(Boolean))].sort((a, b) =>
+                a.localeCompare(b, languageSelect.value)
+            );
+            const allOption = document.createElement("option");
+            allOption.value = "";
+            allOption.textContent = allLabel;
+            const options = sortedValues.map((value) => {
+                const option = document.createElement("option");
+                option.value = value;
+                option.textContent = value;
+                return option;
+            });
+            select.replaceChildren(allOption, ...options);
+            select.value = sortedValues.includes(selectedValue) ? selectedValue : "";
+        }
+
+        function populateCarFilters() {
+            const selectedMake = makeFilter.value;
+            const selectedModel = modelFilter.value;
+            const selectedBody = bodyFilter.value;
+
+            populateFilterOptions(
+                makeFilter,
+                carsState.cars.map(getCarMake),
+                getLocalizedText("All makes", "كل العلامات"),
+                selectedMake
+            );
+
+            const make = makeFilter.value;
+            const models = carsState.cars
+                .filter((car) => !make || getCarMake(car) === make)
+                .map(getCarModel);
+            populateFilterOptions(
+                modelFilter,
+                models,
+                getLocalizedText("All models", "كل الطرازات"),
+                selectedModel
+            );
+            modelFilter.disabled = !make;
+
+            populateFilterOptions(
+                bodyFilter,
+                carsState.cars.map(getCarBodyStyle),
+                getLocalizedText("All body styles", "كل أنواع الهيكل"),
+                selectedBody
+            );
         }
 
         function formatCarPrice(price) {
@@ -379,9 +473,13 @@
         }
 
         function renderCars() {
+            populateCarFilters();
             const query = searchInput.value.trim().toLocaleLowerCase();
             const matchingCars = carsState.cars.filter((car) => {
                 if (Number(car.FormYear) < Number(yearFilter.value)) return false;
+                if (makeFilter.value && getCarMake(car) !== makeFilter.value) return false;
+                if (modelFilter.value && getCarModel(car) !== modelFilter.value) return false;
+                if (bodyFilter.value && getCarBodyStyle(car) !== bodyFilter.value) return false;
                 const searchableText = [getCarName(car), getTranslatedCarName(car), car.BadgeDetail, car.FuelType]
                     .filter(Boolean)
                     .join(" ")

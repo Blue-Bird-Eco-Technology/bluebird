@@ -1,6 +1,8 @@
 .cars-page {
-    width: min(118rem, calc(100% - 4.8rem));
+    width: 100%;
+    max-width: none;
     margin: 1.5rem auto 8rem;
+    padding: 0 2.4rem;
 }
 
 .cars-heading {
@@ -67,7 +69,10 @@
 .cars-search-label,
 .cars-sort-label,
 .cars-year-label,
-.cars-currency-label {
+.cars-currency-label,
+.cars-make-label,
+.cars-model-label,
+.cars-body-label {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -79,12 +84,15 @@
 .cars-search,
 .cars-sort,
 .cars-year-filter,
-.cars-currency-select {
+.cars-currency-select,
+.cars-make-filter,
+.cars-model-filter,
+.cars-body-filter {
     min-width: 0;
     min-height: 4.6rem;
     padding: 0 1.4rem;
     border: 1px solid var(--border-color);
-    border-radius: 5px;
+    border-radius: 12px;
     background-color: var(--page-background);
     color: var(--text-color);
     font: inherit;
@@ -93,7 +101,10 @@
 .cars-search:focus-visible,
 .cars-sort:focus-visible,
 .cars-year-filter:focus-visible,
-.cars-currency-select:focus-visible {
+.cars-currency-select:focus-visible,
+.cars-make-filter:focus-visible,
+.cars-model-filter:focus-visible,
+.cars-body-filter:focus-visible {
     outline: 2px solid #24776b;
     outline-offset: 2px;
 }
@@ -301,8 +312,9 @@
 
 @media (max-width: 760px) {
     .cars-page {
-        width: min(100% - 3rem, 58rem);
+        width: 100%;
         margin-top: 0;
+        padding: 0 1.5rem;
     }
 
     .cars-heading {
