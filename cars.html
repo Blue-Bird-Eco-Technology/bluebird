@@ -70,7 +70,7 @@
                         id="carSearch"
                         class="cars-search"
                         type="search"
-                        placeholder="Make, model or fuel"
+                        placeholder="Search by brand or model"
                         autocomplete="off"
                     >
                 </div>
@@ -89,8 +89,8 @@
                     </div>
 
                     <div class="cars-filter-group">
-                        <label class="cars-make-label" for="makeFilter" data-en="Make" data-ar="العلامة التجارية">Make</label>
-                        <select id="makeFilter" class="cars-make-filter" aria-label="Make"></select>
+                        <label class="cars-make-label" for="makeFilter" data-en="Brand" data-ar="العلامة التجارية">Brand</label>
+                        <select id="makeFilter" class="cars-make-filter" aria-label="Brand"></select>
                     </div>
 
                     <div class="cars-filter-group">
@@ -158,6 +158,7 @@
     <script type="module">
         import "./assets/js/auth.js?v=6";
         import { getRatings } from "./assets/js/backend.js?v=5";
+        import { getEnglishBrand, getBodyStyle, loadCarBodyStyles } from "./assets/js/catalog.js";
 
         const settingsButton = document.getElementById("settingsButton");
         const settingsDialog = document.getElementById("settingsDialog");
@@ -224,13 +225,13 @@
             });
 
             document.title = document.querySelector("title").dataset[language];
-            searchInput.placeholder = language === "ar" ? "العلامة التجارية أو الطراز أو الوقود" : "Make, model or fuel";
+            searchInput.placeholder = language === "ar" ? "ابحث بالعلامة التجارية أو الطراز" : "Search by brand or model";
             languageSelect.setAttribute("aria-label", language === "ar" ? "اللغة" : "Language");
             themeSelect.setAttribute("aria-label", language === "ar" ? "المظهر" : "Theme");
             settingsButton.setAttribute("aria-label", language === "ar" ? "الإعدادات" : "Settings");
             settingsButton.title = language === "ar" ? "الإعدادات" : "Settings";
             yearFilter.setAttribute("aria-label", language === "ar" ? "سنة الموديل من" : "Model year from");
-            makeFilter.setAttribute("aria-label", language === "ar" ? "العلامة التجارية" : "Make");
+            makeFilter.setAttribute("aria-label", language === "ar" ? "العلامة التجارية" : "Brand");
             modelFilter.setAttribute("aria-label", language === "ar" ? "الطراز" : "Model");
             bodyFilter.setAttribute("aria-label", language === "ar" ? "نوع الهيكل" : "Body style");
             currencySelect.setAttribute("aria-label", language === "ar" ? "العملة" : "Display currency");
@@ -252,11 +253,11 @@
         }
 
         function getCarName(car) {
-            return [car.Manufacturer, car.Model, car.Badge].filter(Boolean).join(" ") || "Vehicle listing";
+            return [getEnglishBrand(car.Manufacturer), car.Model, car.Badge].filter(Boolean).join(" ") || "Vehicle listing";
         }
 
         function getCarMake(car) {
-            return String(car.Manufacturer || "").trim();
+            return getEnglishBrand(car.Manufacturer);
         }
 
         function getCarModel(car) {
@@ -264,7 +265,7 @@
         }
 
         function getCarBodyStyle(car) {
-            return String(car.BodyType || car.BodyName || car.Body || car.bodyType || car.bodyName || "").trim();
+            return getBodyStyle(car);
         }
 
         function getCarSpecifications(car) {
@@ -272,7 +273,7 @@
                 { label: getLocalizedText("Fuel", "نوع الوقود"), value: car.FuelType },
                 { label: getLocalizedText("Transmission", "ناقل الحركة"), value: car.Transmission || car.TransmissionType || car.transmission || car.transmissionName },
                 { label: getLocalizedText("Color", "اللون"), value: car.Color || car.ColorName || car.color || car.colorName },
-                { label: getLocalizedText("Body style", "نوع الهيكل"), value: car.BodyType || car.BodyName || car.Body || car.bodyType || car.bodyName }
+                { label: getLocalizedText("Body style", "نوع الهيكل"), value: getCarBodyStyle(car) }
             ].filter((specification) => specification.value !== undefined && specification.value !== null && String(specification.value).trim());
         }
 
@@ -357,7 +358,7 @@
             populateFilterOptions(
                 makeFilter,
                 carsState.cars.map(getCarMake),
-                getLocalizedText("All makes", "كل العلامات"),
+                getLocalizedText("All brands", "كل العلامات"),
                 selectedMake
             );
 
@@ -450,6 +451,7 @@
 
                     const eligibleCars = results.filter(isEligibleHybrid);
                     carsState.cars.push(...eligibleCars);
+                    await loadCarBodyStyles(eligibleCars);
                     await translateCarNames(eligibleCars, languageSelect.value);
                     if (results.length === 0) break;
                 }

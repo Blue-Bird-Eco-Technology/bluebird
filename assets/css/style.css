@@ -394,7 +394,11 @@ button:focus-visible,
 #settingsButton svg {
     width: 2.4rem;
     height: 2.4rem;
-    fill: currentColor;
+    color: var(--button-text) !important;
+}
+
+#settingsButton svg path {
+    fill: var(--button-text) !important;
 }
 
 /* Сетка карточек автомобилей */
